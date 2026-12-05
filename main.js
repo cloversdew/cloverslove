@@ -12,10 +12,10 @@ function h(tag, props = {}, ...kids) {
     else if (k === "text") n.textContent = v;
     else n.setAttribute(k, v);
   }
-  for (const c of kids.flat()) if (c != null && c !== false && c !== "") n.append(c);
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false && c !== "") n.append(c);
   return n;
 }
-const put = (el, ...kids) => el.replaceChildren(...kids.flat().filter((c) => c != null && c !== false && c !== ""));
+const put = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter((c) => c != null && c !== false && c !== ""));
 const ext = (href, kids, props = {}) => h("a", { href, target: "_blank", rel: "noopener noreferrer", ...props }, kids);
 const icon = (name) => h("span", { class: "msym", "aria-hidden": "true", text: name });
 const dim = (text, tag = "p") => h(tag, { class: "dim", text });
@@ -40,6 +40,7 @@ function focusWin(win) {
 }
 
 function setWorkspace(i) {
+  if (i !== current) closeProject();
   current = i;
   workspaces.style.setProperty("--ws", i);
   wsNav.style.setProperty("--i", i);
@@ -179,7 +180,8 @@ wsBtns.forEach((b) => b.addEventListener("click", markHinted));
 document.addEventListener("keydown", (e) => {
   if (lock.classList.contains("on")) { if (!e.repeat) login(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === "Escape") return setDash(false);
+  if (e.key === "Escape") return closeProject() || setDash(false);
+  if ($("pop").classList.contains("open")) return;
   if (/^[1-4]$/.test(e.key)) { markHinted(); return setWorkspace(Number(e.key) - 1); }
   if (e.key === "d") return setDash(!dash.classList.contains("open"));
 });
@@ -279,7 +281,7 @@ function renderNow(sp) {
   if (!sp) {
     np = null;
     put($("ff-music"), h("span", { class: "dim", text: "nothing playing" }));
-    put($("player"), h("div", { class: "idle" }, icon("headphones"), h("p", { text: "not listening right now" }), dim("recent tracks are just below")));
+    put($("player"), h("div", { class: "idle" }, icon("headphones"), h("p", { text: "not listening right now" }), dim("recently played is on the home workspace")));
     put($("d-media"), h("span", { class: "ph" }), h("div", { class: "info" }, h("b", { text: "nothing playing" }), dim("spotify is quiet")));
     return;
   }
@@ -423,6 +425,76 @@ getContributions().then(({ total, days }) => {
   scroller.scrollLeft = scroller.scrollWidth;
 }).catch(() => put($("contrib"), dim("couldn't load the contribution calendar from github.")));
 
+const ghRepos = new Map();
+let projectList = [];
+let popReturn = null;
+
+function renderProjects(repos = []) {
+  for (const r of repos) ghRepos.set(r.name.toLowerCase(), r);
+  projectList = (profile.projects || []).map((p) => {
+    const gh = p.repo ? ghRepos.get(p.repo.toLowerCase()) : null;
+    const site = p.site || gh?.site || null;
+    return {
+      ...p,
+      gh,
+      site: site && !/^https?:\/\//i.test(site) ? `https://${site}` : site,
+      code: p.code || (p.repo ? `https://github.com/${profile.github}/${p.repo}` : null),
+    };
+  });
+  $("proj-count").textContent = projectList.length ? `${projectList.length} projects` : "";
+  if (!projectList.length) return put($("projects"), dim("no projects listed yet.", "li"));
+  put($("projects"), projectList.map((p, i) => {
+    const b = h("button", { type: "button", class: "pj", "aria-haspopup": "dialog" },
+      h("span", { class: "pj-name", text: p.name }),
+      h("span", { class: "pj-sum", text: p.summary || "" }),
+      h("span", { class: "pj-go", "aria-hidden": "true" }, icon("arrow_forward")));
+    b.addEventListener("click", () => openProject(i, b));
+    return h("li", {}, b);
+  }));
+}
+
+function openProject(i, from) {
+  const p = projectList[i];
+  if (!p) return;
+  const gh = p.gh;
+  popReturn = from || null;
+  $("pop-app").textContent = `${(p.repo || p.name).toLowerCase()} — readme.md`;
+  const meta = [];
+  if (gh?.language) meta.push(h("span", {}, h("i", { style: `background:${gh.languageColor}` }), gh.language));
+  if (gh?.stars) meta.push(h("span", { class: "st", text: `★ ${gh.stars}` }));
+  if (gh?.created) meta.push(h("span", { text: `started ${new Date(gh.created).toLocaleDateString("en-US", { month: "short", year: "numeric" }).toLowerCase()}` }));
+  if (gh?.pushed) meta.push(h("span", { text: `updated ${ago(gh.pushed)}` }));
+  const sec = (title, cls, ...kids) => h("section", { class: `pd-sec ${cls}` }, h("h3", { text: title }), kids);
+  put($("pop-body"),
+    h("h2", { class: "pd-name", id: "pop-title", text: p.name }),
+    p.summary ? h("p", { class: "pd-sum", text: p.summary }) : null,
+    meta.length ? h("div", { class: "pd-meta" }, meta) : null,
+    p.about?.length ? sec("# what it is", "pd-about", p.about.map((t) => h("p", { text: t }))) : null,
+    p.highlights?.length ? sec("# highlights", "", h("ul", { class: "pd-list" }, p.highlights.map((t) => h("li", { text: t })))) : null,
+    p.stack?.length ? sec("# built with", "", h("div", { class: "pd-stack" }, p.stack.map((t) => h("span", { text: t })))) : null,
+    p.site || p.code ? h("div", { class: "pd-links" },
+      p.site ? ext(p.site, [icon("north_east"), "visit site"]) : null,
+      p.code ? ext(p.code, [icon("code"), "view code"]) : null) : null);
+  $("pop-body").scrollTop = 0;
+  $("pop").inert = false;
+  $("pop").classList.add("open");
+  $("pop-x").focus({ preventScroll: true });
+}
+
+function closeProject() {
+  const pop = $("pop");
+  if (!pop.classList.contains("open")) return false;
+  pop.classList.remove("open");
+  pop.inert = true;
+  popReturn?.focus({ preventScroll: true });
+  popReturn = null;
+  return true;
+}
+
+$("pop-x").addEventListener("click", closeProject);
+$("pop-scrim").addEventListener("click", closeProject);
+renderProjects();
+
 getRepos().then((repos) => {
   if (!repos.length) {
     put($("repos"), dim("no public repositories yet.", "li"));
@@ -443,6 +515,7 @@ getRepos().then((repos) => {
     h("span", { class: "lang" }, r.language ? [h("i", { style: `background:${r.languageColor}` }), r.language] : ""),
     h("span", { class: "st" }, r.stars > 0 ? `★ ${r.stars}` : ""),
     h("time", { datetime: r.pushed, text: ago(r.pushed) }))));
+  renderProjects(repos);
 }).catch(() => {
   put($("repos"), dim("github didn't answer. try again shortly.", "li"));
   $("ff-pkgs").textContent = "unavailable";
