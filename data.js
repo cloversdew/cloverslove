@@ -66,7 +66,7 @@ export const profile = {
     },
   ],
   github: "cloversdew",
-  discordId: "262467539685212160",
+  discordId: "268990082038366208",
   socials: [
     { name: "github", handle: "cloversdew", url: "https://github.com/cloversdew" },
     { name: "discogs", handle: "bypassing", url: "https://www.discogs.com/user/bypassing" },
@@ -74,7 +74,7 @@ export const profile = {
     { name: "instagram", handle: "0mkx", url: "https://instagram.com/0mkx" },
     { name: "tiktok", handle: "zuxm", url: "https://tiktok.com/@zuxm" },
     { name: "telegram", handle: "retria1", url: "https://t.me/retria1" },
-    { name: "discord", handle: "cloversdew", url: null },
+    { name: "discord", handle: "licalfan", url: null },
   ],
 };
 
@@ -141,8 +141,8 @@ function shapePresence(d) {
     avatar: u.avatar
       ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=256`
       : null,
-    username: u.username || "cloversdew",
-    displayName: u.global_name || u.display_name || u.username || "cloversdew",
+    username: u.username || "licalfan",
+    displayName: u.global_name || u.display_name || u.username || "licalfan",
     id: u.id || profile.discordId,
     customStatus: custom?.state || "",
     activity: act ? { name: act.name, detail: [act.details, act.state].filter(Boolean).join(" · ") } : null,
