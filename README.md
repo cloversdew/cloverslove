@@ -7,7 +7,7 @@ a login greeter, a side bar with workspaces, and tiled glassy windows over a vid
 
 - **login greeter** that types a password and logs into the desktop on every visit (click or press a key to speed it up)
 - **bar** with workspaces, the focused window's title, a clock that opens the dashboard, and a lock button
-- **home**: a fastfetch window, a discord profile card, my projects and recently played. click a project to open its write-up
+- **home**: a fastfetch window, a discord profile card, projects and recently played. the projects window is split: the projects you pick on the left, the selected one's write-up on the right
 - **code**: the github contribution grid, last worked on, and every repo
 - **music**: the spotify player, a visualizer, top artists and an album wall built from the listening log
 - **links**: an about page styled like neovim, and socials

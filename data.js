@@ -12,6 +12,27 @@ export const profile = {
   discordBio: ["1 of 1", "https://tsundere.vip/"],
   projects: [
     {
+      name: "islet",
+      repo: "islet",
+      site: "https://islet.tsundere.vip",
+      icon: "/assets/projects/islet/icon.png",
+      images: [
+        { src: "/assets/projects/islet/banner.webp", alt: "islet banner: a pink sparkle logo over a night sea with a lighthouse, and the islet notch at the top" },
+      ],
+      summary: "a little island at the top of your windows desktop",
+      about: [
+        "a small black notch that sits at the top-centre of the screen. hover and it grows, click and it opens into now playing, a calendar and the weather, then tucks itself back in.",
+        "it never takes keyboard focus or shows up in the taskbar, clicks outside it pass straight through, and every animation runs on springs that stop once things settle.",
+      ],
+      highlights: [
+        "now playing from any app windows knows about, with cover art and controls",
+        "a four-band visualizer from the sound your PC is actually playing",
+        "a calendar and a four-day forecast from Open-Meteo, no account needed",
+        "nothing about what you listen to leaves your computer",
+      ],
+      stack: ["C#", ".NET 8", "WASAPI", "Win32"],
+    },
+    {
       name: "cloverslove",
       repo: "cloverslove",
       site: "https://tsundere.vip/",
@@ -42,33 +63,6 @@ export const profile = {
         "always on top, toggle the info strip with F2",
       ],
       stack: ["C++20", "Dear ImGui", "GLFW", "OpenGL", "UDP telemetry"],
-    },
-    {
-      name: "islet",
-      repo: "islet",
-      summary: "a little island at the top of your windows desktop",
-      about: [
-        "a small black notch that sits at the top-centre of the screen. hover and it grows, click and it opens into now playing, a calendar and the weather, then tucks itself back in.",
-        "it never takes keyboard focus or shows up in the taskbar, clicks outside it pass straight through, and every animation runs on springs that stop once things settle.",
-      ],
-      highlights: [
-        "now playing from any app windows knows about, with cover art and controls",
-        "a four-band visualizer from the sound your PC is actually playing",
-        "a calendar and a four-day forecast from Open-Meteo, no account needed",
-        "nothing about what you listen to leaves your computer",
-      ],
-      stack: ["C#", ".NET 8", "WASAPI", "Win32"],
-    },
-    {
-      name: "islet-website",
-      repo: "islet-website",
-      site: "https://islet.tsundere.vip",
-      summary: "the home page for islet",
-      about: [
-        "the website for islet, with what it is, what lives on the island and how to download it.",
-        "it follows islet's look: a handful of pink stars on black, soft where it can be and sharp where it counts.",
-      ],
-      stack: ["HTML", "CSS"],
     },
   ],
   github: "cloversdew",

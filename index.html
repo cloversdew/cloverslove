@@ -81,7 +81,7 @@
                   <dt>wm</dt><dd>hyprland, in spirit</dd>
                   <dt>focus</dt><dd>web dev · sysadmin</dd>
                   <dt>learning</dt><dd>reverse engineering</dd>
-                  <dt>hobbies</dt><dd>music · car games</dd>
+                  <dt>loves</dt><dd>my puppy mya <span class="heart">♡</span></dd>
                   <dt>packages</dt><dd id="ff-pkgs">…</dd>
                   <dt>commit</dt><dd id="ff-last">…</dd>
                   <dt>discord</dt><dd id="ff-status">connecting…</dd>
@@ -101,9 +101,12 @@
           <div class="win-body" id="discord"><p class="dim">connecting to discord…</p></div>
         </article>
 
-        <article class="win t-projects" data-title="projects">
-          <header class="win-head"><span class="msym">code</span>projects <span class="count" id="proj-count"></span></header>
-          <div class="win-body"><ul class="projects" id="projects"><li class="dim">loading projects…</li></ul></div>
+        <article class="win t-projects" data-title="projects — readme.md">
+          <header class="win-head"><span class="msym">code</span>projects <span class="dim" id="proj-path">~/projects</span><span class="count" id="proj-count"></span></header>
+          <div class="proj-split">
+            <ul class="projects" id="projects" aria-label="projects"><li class="dim">loading projects…</li></ul>
+            <div class="proj-detail" id="proj-detail" tabindex="-1" aria-live="polite"></div>
+          </div>
         </article>
 
         <article class="win t-recent" data-title="spotify — recently played">
@@ -157,14 +160,6 @@
         </article>
       </section>
 
-    </div>
-
-    <div class="pop" id="pop" inert>
-      <div class="pop-scrim" id="pop-scrim"></div>
-      <article class="win pwin active" role="dialog" aria-modal="true" aria-labelledby="pop-title">
-        <header class="win-head"><span class="msym">terminal</span><span id="pop-app">project</span><button type="button" class="pop-x" id="pop-x" aria-label="close project"><span class="msym">close</span></button></header>
-        <div class="win-body" id="pop-body"></div>
-      </article>
     </div>
 
     <aside class="toast" id="toast" role="status" aria-label="how to get around" inert>

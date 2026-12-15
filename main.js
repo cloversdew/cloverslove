@@ -40,7 +40,6 @@ function focusWin(win) {
 }
 
 function setWorkspace(i) {
-  if (i !== current) closeProject();
   current = i;
   workspaces.style.setProperty("--ws", i);
   wsNav.style.setProperty("--i", i);
@@ -54,7 +53,8 @@ setWorkspace(0);
 
 $("desk").addEventListener("wheel", (e) => {
   if (innerWidth <= 760 || Math.abs(e.deltaY) < 40) return;
-  if (e.target.closest(".win-body") && e.target.closest(".win-body").scrollHeight > e.target.closest(".win-body").clientHeight) return;
+  const pane = e.target.closest(".win-body, .proj-split > *");
+  if (pane && pane.scrollHeight > pane.clientHeight) return;
   if (e.timeStamp - (setWorkspace.last || 0) < 700) return;
   setWorkspace.last = e.timeStamp;
   markHinted();
@@ -180,8 +180,7 @@ wsBtns.forEach((b) => b.addEventListener("click", markHinted));
 document.addEventListener("keydown", (e) => {
   if (lock.classList.contains("on")) { if (!e.repeat) login(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === "Escape") return closeProject() || setDash(false);
-  if ($("pop").classList.contains("open")) return;
+  if (e.key === "Escape") return setDash(false);
   if (/^[1-4]$/.test(e.key)) { markHinted(); return setWorkspace(Number(e.key) - 1); }
   if (e.key === "d") return setDash(!dash.classList.contains("open"));
 });
@@ -427,72 +426,119 @@ getContributions().then(({ total, days }) => {
 
 const ghRepos = new Map();
 let projectList = [];
-let popReturn = null;
+let selected = 0;
 
 function renderProjects(repos = []) {
   for (const r of repos) ghRepos.set(r.name.toLowerCase(), r);
-  projectList = (profile.projects || []).map((p) => {
+  projectList = (profile.projects || []).map((entry) => {
+    const p = typeof entry === "string" ? { repo: entry } : entry;
     const gh = p.repo ? ghRepos.get(p.repo.toLowerCase()) : null;
     const site = p.site || gh?.site || null;
     return {
       ...p,
       gh,
+      name: p.name || gh?.name || p.repo,
+      summary: p.summary || gh?.description || "",
       site: site && !/^https?:\/\//i.test(site) ? `https://${site}` : site,
       code: p.code || (p.repo ? `https://github.com/${profile.github}/${p.repo}` : null),
     };
   });
   $("proj-count").textContent = projectList.length ? `${projectList.length} projects` : "";
-  if (!projectList.length) return put($("projects"), dim("no projects listed yet.", "li"));
+  if (!projectList.length) {
+    put($("proj-detail"));
+    return put($("projects"), dim("no projects listed yet.", "li"));
+  }
+  selected = Math.min(selected, projectList.length - 1);
+  $("projects").setAttribute("role", "tablist");
+  $("projects").setAttribute("aria-orientation", "vertical");
   put($("projects"), projectList.map((p, i) => {
-    const b = h("button", { type: "button", class: "pj", "aria-haspopup": "dialog" },
+    const lang = p.gh?.language;
+    const b = h("button", { type: "button", class: p.icon ? "pj has-icon" : "pj", role: "tab", "aria-selected": String(i === selected), "aria-controls": "proj-detail", tabindex: i === selected ? "0" : "-1" },
+      p.icon ? h("img", { class: "pj-icon", src: p.icon, alt: "", width: "36", height: "36" }) : null,
       h("span", { class: "pj-name", text: p.name }),
-      h("span", { class: "pj-sum", text: p.summary || "" }),
+      h("span", { class: "pj-sum", text: p.summary }),
+      lang ? h("span", { class: "pj-lang" }, h("i", { style: `background:${p.gh.languageColor}` }), lang) : null,
       h("span", { class: "pj-go", "aria-hidden": "true" }, icon("arrow_forward")));
-    b.addEventListener("click", () => openProject(i, b));
-    return h("li", {}, b);
+    b.addEventListener("click", () => selectProject(i, { reveal: true }));
+    return h("li", { role: "presentation" }, b);
   }));
+  showProject(selected, false);
 }
 
-function openProject(i, from) {
+function selectProject(i, { reveal = false, focus = false } = {}) {
+  if (!projectList[i]) return;
+  selected = i;
+  const tabs = [...$("projects").querySelectorAll(".pj")];
+  tabs.forEach((t, j) => {
+    t.setAttribute("aria-selected", String(j === i));
+    t.tabIndex = j === i ? 0 : -1;
+  });
+  if (focus) tabs[i].focus();
+  showProject(i, true);
+  if (reveal && innerWidth <= 760) $("proj-detail").scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+}
+
+function showProject(i, animate) {
   const p = projectList[i];
-  if (!p) return;
   const gh = p.gh;
-  popReturn = from || null;
-  $("pop-app").textContent = `${(p.repo || p.name).toLowerCase()} — readme.md`;
+  const file = (p.repo || p.name).toLowerCase();
+  $("proj-path").textContent = `~/projects/${file}`;
+  const win = $("proj-detail").closest(".win");
+  win.dataset.title = `${file} — readme.md`;
+  if (current === 0 && focused[0] === win) $("wintitle").textContent = win.dataset.title;
   const meta = [];
   if (gh?.language) meta.push(h("span", {}, h("i", { style: `background:${gh.languageColor}` }), gh.language));
   if (gh?.stars) meta.push(h("span", { class: "st", text: `★ ${gh.stars}` }));
   if (gh?.created) meta.push(h("span", { text: `started ${new Date(gh.created).toLocaleDateString("en-US", { month: "short", year: "numeric" }).toLowerCase()}` }));
   if (gh?.pushed) meta.push(h("span", { text: `updated ${ago(gh.pushed)}` }));
   const sec = (title, cls, ...kids) => h("section", { class: `pd-sec ${cls}` }, h("h3", { text: title }), kids);
-  put($("pop-body"),
-    h("h2", { class: "pd-name", id: "pop-title", text: p.name }),
+  const d = $("proj-detail");
+  put(d,
+    h("p", { class: "pd-file" }, h("b", { text: file }), " / readme.md"),
+    h("h2", { class: "pd-name", text: p.name }),
     p.summary ? h("p", { class: "pd-sum", text: p.summary }) : null,
     meta.length ? h("div", { class: "pd-meta" }, meta) : null,
+    p.images?.length ? gallery(p.images) : null,
     p.about?.length ? sec("# what it is", "pd-about", p.about.map((t) => h("p", { text: t }))) : null,
     p.highlights?.length ? sec("# highlights", "", h("ul", { class: "pd-list" }, p.highlights.map((t) => h("li", { text: t })))) : null,
     p.stack?.length ? sec("# built with", "", h("div", { class: "pd-stack" }, p.stack.map((t) => h("span", { text: t })))) : null,
     p.site || p.code ? h("div", { class: "pd-links" },
       p.site ? ext(p.site, [icon("north_east"), "visit site"]) : null,
       p.code ? ext(p.code, [icon("code"), "view code"]) : null) : null);
-  $("pop-body").scrollTop = 0;
-  $("pop").inert = false;
-  $("pop").classList.add("open");
-  $("pop-x").focus({ preventScroll: true });
+  [...d.children].forEach((c, k) => c.style.setProperty("--k", k));
+  d.scrollTop = 0;
+  d.classList.remove("swap");
+  if (animate && !reduceMotion.matches) { void d.offsetWidth; d.classList.add("swap"); }
 }
 
-function closeProject() {
-  const pop = $("pop");
-  if (!pop.classList.contains("open")) return false;
-  pop.classList.remove("open");
-  pop.inert = true;
-  popReturn?.focus({ preventScroll: true });
-  popReturn = null;
-  return true;
+function gallery(images) {
+  const big = h("img", { src: images[0].src, alt: images[0].alt || "", decoding: "async" });
+  const link = ext(images[0].src, big);
+  link.className = "pd-shot";
+  link.setAttribute("aria-label", "open full size image");
+  const thumbs = images.length > 1 ? h("div", { class: "pd-thumbs" }, images.map((img, i) => {
+    const t = h("button", { type: "button", class: "pd-thumb", "aria-label": `show image ${i + 1}`, "aria-pressed": String(i === 0) },
+      h("img", { src: img.src, alt: "", loading: "lazy" }));
+    t.addEventListener("click", () => {
+      big.src = img.src;
+      big.alt = img.alt || "";
+      link.href = img.src;
+      t.parentElement.querySelectorAll(".pd-thumb").forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
+    });
+    return t;
+  })) : null;
+  return h("div", { class: "pd-gallery" }, link, thumbs);
 }
 
-$("pop-x").addEventListener("click", closeProject);
-$("pop-scrim").addEventListener("click", closeProject);
+$("projects").addEventListener("keydown", (e) => {
+  const n = projectList.length;
+  if (!n) return;
+  const to = { ArrowDown: selected + 1, ArrowUp: selected - 1, Home: 0, End: n - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  e.stopPropagation();
+  selectProject((to + n) % n, { focus: true });
+});
 renderProjects();
 
 getRepos().then((repos) => {
