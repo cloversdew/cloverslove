@@ -33,6 +33,27 @@ export const profile = {
       stack: ["C#", ".NET 8", "WASAPI", "Win32"],
     },
     {
+      name: "pitwall",
+      repo: "pitwall",
+      site: "https://pitwall.tsundere.vip",
+      icon: "/assets/projects/pitwall/icon.png",
+      images: [
+        { src: "/assets/projects/pitwall/overlays.webp", alt: "pitwall's overlays from a simulated race: relative, standings, inputs, boost, delta, fuel, radar, tyres, track map and a yellow flag" },
+      ],
+      summary: "race overlays for assetto corsa, drawn inside the game",
+      about: [
+        "ten race overlays for assetto corsa, drawn by custom shaders patch inside the game itself, so nothing extra runs beside it and they work in exclusive fullscreen and VR.",
+        "switch each one on, drag it into place and resize it. there's also a desktop version that runs the same overlays as windows and serves them to OBS as browser sources.",
+      ],
+      highlights: [
+        "relative and standings with live gaps, colour-coded by car model",
+        "throttle and brake trace, pedal bars, gear, speed and steering",
+        "fuel per lap and whether you'll make the flag, plus a delta to your best lap",
+        "tyre temps across the tread, a car radar, a track map and flags",
+      ],
+      stack: ["Lua", "Custom Shaders Patch", "Electron", "Python"],
+    },
+    {
       name: "cloverslove",
       repo: "cloverslove",
       site: "https://tsundere.vip/",

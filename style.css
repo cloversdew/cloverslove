@@ -93,8 +93,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pj.has-icon .pj-name, .pj.has-icon .pj-sum, .pj.has-icon .pj-lang { grid-column: 2; }
 .pj.has-icon .pj-go { grid-column: 3; }
 .pd-gallery { margin-top: 16px; }
-.pd-shot { display: block; overflow: hidden; border-radius: 12px; background: var(--surface-3); aspect-ratio: 40 / 21; }
-.pd-shot img { width: 100%; height: 100%; object-fit: contain; transition: transform .5s var(--ease); }
+.pd-shot { display: block; overflow: hidden; border-radius: 12px; background: var(--surface-3); }
+.pd-shot img { display: block; width: 100%; height: auto; transition: transform .5s var(--ease); }
 .pd-shot:hover img { transform: scale(1.03); }
 .pd-thumbs { display: flex; gap: 6px; margin-top: 6px; }
 .pd-thumb { width: 64px; aspect-ratio: 40 / 21; padding: 0; overflow: hidden; border-radius: 8px; opacity: .55; outline: 2px solid transparent; outline-offset: 1px; transition: opacity .2s, outline-color .2s; }
